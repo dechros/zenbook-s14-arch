@@ -12,9 +12,11 @@ for f in launch-ai-terminal.sh toggle-ai-terminal.sh; do
         sudo install -m 755 "$AI_SRC/$f" "/usr/local/bin/$f"
     fi
 done
-sudo install -m 644 "$SRC/hotkey-handler.service"        /etc/systemd/system/
-sudo install -m 644 "$SRC/hotkey-handler-resume.service" /etc/systemd/system/
+sudo install -m 644 "$SRC/hotkey-handler.service" /etc/systemd/system/
+# The restart-on-resume unit is gone: the handler recovers from the keyboard
+# rescan itself. Remove the unit if an earlier install left it behind.
+sudo systemctl disable --now hotkey-handler-resume.service 2>/dev/null || true
+sudo rm -f /etc/systemd/system/hotkey-handler-resume.service
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now hotkey-handler.service
-sudo systemctl enable hotkey-handler-resume.service

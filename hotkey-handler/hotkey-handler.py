@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import errno
 import evdev
 import signal
 import gpiod
@@ -7,6 +8,8 @@ import glob
 import os
 import select
 import subprocess
+import sys
+import time
 
 CAMERA_BIND       = '/sys/bus/usb/drivers/usb/bind'
 CAMERA_UNBIND     = '/sys/bus/usb/drivers/usb/unbind'
@@ -15,12 +18,91 @@ CAMERA_STATE      = '/var/lib/hotkey-handler/camera_enabled'
 GPIO_CHIP         = '/dev/gpiochip2'
 GPIO_CLED         = 31
 
-def find_device(name):
+KBD_NAME          = 'AT Translated Set 2 keyboard'
+WMI_NAME          = 'Asus WMI hotkeys'
+# After the keyboard is re-grabbed, no new key press is forwarded for this long,
+# so a press that happens during resume cannot reach the lock screen.
+QUIET_SECONDS     = 1.5
+REGRAB_TIMEOUT    = 10.0
+REGRAB_POLL       = 0.2
+# errno values meaning the input node is gone (i8042 rescan on resume, unplug).
+GONE_ERRNOS       = (errno.ENODEV, errno.ENOENT, errno.EBADF)
+
+# Indirected so tests can drive the timing without sleeping.
+_clock = time.monotonic
+_sleep = time.sleep
+
+def log(msg):
+    print(f'hotkey-handler: {msg}', flush=True)
+
+def find_device_by_name(name):
     for path in evdev.list_devices():
-        dev = evdev.InputDevice(path)
+        try:
+            dev = evdev.InputDevice(path)
+        except OSError:
+            continue
         if dev.name == name:
             return dev
-    raise RuntimeError(f'Input device not found: {name}')
+        dev.close()
+    return None
+
+def find_device(name):
+    dev = find_device_by_name(name)
+    if dev is None:
+        raise RuntimeError(f'Input device not found: {name}')
+    return dev
+
+def wait_for_device(name):
+    deadline = _clock() + REGRAB_TIMEOUT
+    while True:
+        dev = find_device_by_name(name)
+        if dev is not None:
+            return dev
+        if _clock() >= deadline:
+            return None
+        _sleep(REGRAB_POLL)
+
+class Relay:
+    """Sends keys through the uinput keyboard and tracks which keys are down."""
+
+    def __init__(self, uinput):
+        self.uinput = uinput
+        self.held = set()
+        self.quiet_until = None
+
+    def start_quiet_window(self):
+        self.quiet_until = _clock() + QUIET_SECONDS
+
+    def in_quiet_window(self):
+        return self.quiet_until is not None and _clock() < self.quiet_until
+
+    def key(self, code, value):
+        """Synthetic key event. Presses are dropped during the quiet window."""
+        if value != 0 and self.in_quiet_window():
+            return
+        self.uinput.write(evdev.ecodes.EV_KEY, code, value)
+        self.uinput.syn()
+        if value:
+            self.held.add(code)
+        else:
+            self.held.discard(code)
+
+    def forward(self, event):
+        """Physical event passthrough. Key presses are dropped during the quiet window."""
+        if event.type == evdev.ecodes.EV_KEY:
+            if event.value != 0 and self.in_quiet_window():
+                return
+            if event.value:
+                self.held.add(event.code)
+            else:
+                self.held.discard(event.code)
+        self.uinput.write_event(event)
+
+    def release_all(self):
+        for code in list(self.held):
+            self.uinput.write(evdev.ecodes.EV_KEY, code, 0)
+        self.uinput.syn()
+        self.held.clear()
 
 def write_file(path, value):
     with open(path, 'w') as f:
@@ -133,27 +215,26 @@ def main():
 
     cled.set_value(GPIO_CLED, Value.ACTIVE if camera_enabled else Value.INACTIVE)
 
-    dev_wmi = find_device('Asus WMI hotkeys')
-    dev_kbd = find_device('AT Translated Set 2 keyboard')
+    dev_wmi = find_device(WMI_NAME)
+    dev_kbd = find_device(KBD_NAME)
     dev_kbd.grab()
     caps = dev_kbd.capabilities()
     caps.pop(evdev.ecodes.EV_SYN, None)
+    # Created once and kept for the life of the process, including across
+    # keyboard rescans, so the desktop never sees the keyboard disappear.
     virt_kbd = evdev.UInput(caps, name='hotkey-handler-virtual-kbd')
-    held = set()
+    relay = Relay(virt_kbd)
 
     def release_and_exit(_signum=None, _frame=None):
-        # systemd restarts this service on resume. Tearing the virtual keyboard
-        # down while a key is still down delivers that key to whatever has focus,
-        # which on resume is the lock screen: it reads the stray press as a
-        # password attempt and reports a failed login the user never made.
-        for code in held:
-            virt_kbd.write(evdev.ecodes.EV_KEY, code, 0)
-        virt_kbd.syn()
+        # Releasing held keys first stops a key from staying stuck down in the
+        # desktop or lock screen when the service stops.
+        relay.release_all()
         virt_kbd.close()
-        try:
-            dev_kbd.ungrab()
-        except OSError:
-            pass
+        if dev_kbd is not None:
+            try:
+                dev_kbd.ungrab()
+            except OSError:
+                pass
         raise SystemExit(0)
 
     signal.signal(signal.SIGTERM, release_and_exit)
@@ -164,10 +245,50 @@ def main():
     meta_swallowed = False
 
     while True:
-        r, _, _ = select.select(devices.keys(), [], [])
+        r, _, _ = select.select(list(devices.keys()), [], [])
         for fd in r:
-            for event in devices[fd].read():
-                if fd == dev_kbd.fd:
+            dev = devices[fd]
+            try:
+                batch = list(dev.read())
+            except OSError as e:
+                if e.errno not in GONE_ERRNOS:
+                    raise
+                name = KBD_NAME if dev is dev_kbd else WMI_NAME
+                log(f'{name} lost ({e}), releasing held keys')
+                del devices[fd]
+                try:
+                    dev.close()
+                except OSError:
+                    pass
+                relay.release_all()
+                meta_held = False
+                meta_pending = False
+                meta_swallowed = False
+                if dev is dev_kbd:
+                    dev_kbd = None
+                started = _clock()
+                new = wait_for_device(name)
+                if new is None:
+                    log(f'{name} did not return within {REGRAB_TIMEOUT}s, exiting')
+                    virt_kbd.close()
+                    raise SystemExit(1)
+                if name == KBD_NAME:
+                    try:
+                        new.grab()
+                    except OSError as e:
+                        log(f're-grab of {name} failed ({e}), exiting')
+                        new.close()
+                        virt_kbd.close()
+                        raise SystemExit(1)
+                    dev_kbd = new
+                    relay.start_quiet_window()
+                    log(f're-grabbed {name} after {_clock() - started:.1f}s, '
+                        f'quiet for {QUIET_SECONDS}s')
+                devices[new.fd] = new
+                break  # fd set changed, select again
+
+            for event in batch:
+                if dev is dev_kbd:
                     if event.type == evdev.ecodes.EV_KEY:
                         code = event.code
                         val = event.value
@@ -179,12 +300,10 @@ def main():
                                 meta_swallowed = False
                             elif val == 0:
                                 if meta_pending:
-                                    virt_kbd.write(evdev.ecodes.EV_KEY, evdev.ecodes.KEY_LEFTMETA, 1)
-                                    virt_kbd.syn()
-                                    held.add(evdev.ecodes.KEY_LEFTMETA)
+                                    relay.key(evdev.ecodes.KEY_LEFTMETA, 1)
                                     meta_pending = False
                                 if not meta_swallowed:
-                                    virt_kbd.write_event(event)
+                                    relay.forward(event)
                                 meta_held = False
                                 meta_swallowed = False
                             continue
@@ -216,16 +335,10 @@ def main():
                             continue
 
                         if meta_pending and val == 1:
-                            virt_kbd.write(evdev.ecodes.EV_KEY, evdev.ecodes.KEY_LEFTMETA, 1)
-                            virt_kbd.syn()
+                            relay.key(evdev.ecodes.KEY_LEFTMETA, 1)
                             meta_pending = False
 
-                    if event.type == evdev.ecodes.EV_KEY:
-                        if event.value:
-                            held.add(event.code)
-                        else:
-                            held.discard(event.code)
-                    virt_kbd.write_event(event)
+                    relay.forward(event)
                     continue
 
                 if event.type != evdev.ecodes.EV_KEY:

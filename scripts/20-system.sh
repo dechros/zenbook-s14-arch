@@ -22,6 +22,15 @@ sudo systemctl enable --now cachyos-rate-mirrors.timer || true
 
 sudo systemctl enable --now fwupd-refresh.timer || true
 
+echo "=== Firewall ==="
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 1714:1764/tcp comment 'KDE Connect'
+sudo ufw allow 1714:1764/udp comment 'KDE Connect'
+sudo ufw logging low
+sudo ufw --force enable
+sudo systemctl enable ufw.service
+
 # iwd is the Wi-Fi backend; masked wpa_supplicant cannot race it for the device.
 sudo systemctl enable iwd.service || true
 sudo systemctl mask wpa_supplicant.service || true

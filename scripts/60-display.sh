@@ -25,6 +25,6 @@ sudo install -Dm644 "$REPO_DIR/user/Pictures/Wallpapers/daniel-leone-v7daTKlZzaw
     /var/lib/plasmalogin/wallpapers/daniel-leone-v7daTKlZzaw-unsplash.jpg
 
 if [[ -n "$WAYLAND_DISPLAY" ]]; then
-    echo "=== Applying display settings (2880x1800@120, scale 1.75) ==="
+    echo "=== Applying display settings (2880x1800@120, scale 2) ==="
     "$USER_HOME/.local/bin/zenbook-display.sh" || true
 fi

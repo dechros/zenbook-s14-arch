@@ -8,7 +8,9 @@ if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
 fi
 
 echo "=== Installing packages (pacman) ==="
-sudo pacman -S --needed --noconfirm git \
+sudo pacman -S --needed --noconfirm git base-devel \
+    linux-firmware intel-ucode efibootmgr \
+    plasma-desktop plasma-workspace plasma-login-manager \
     python-evdev libgpiod \
     terminus-font powertop iw sof-firmware alsa-ucm-conf \
     qt5-wayland qt6-wayland inotify-tools \
@@ -27,7 +29,7 @@ sudo pacman -S --needed --noconfirm git \
     power-profiles-daemon \
     openssh usbutils zsh zsh-completions ttf-meslo-nerd \
     zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search \
-    github-cli gwenview haruna vesktop fastfetch \
+    github-cli gwenview haruna fastfetch \
     jq tree unzip zip 7zip rsync tmux fzf ripgrep fd bat eza wget \
     htop nano wl-clipboard \
     man-db man-pages xdg-utils \
@@ -46,6 +48,7 @@ fi
 echo "=== Installing packages (AUR via yay) ==="
 yay -S --needed --noconfirm \
     google-chrome \
+    vesktop \
     visual-studio-code-bin \
     bibata-cursor-theme-bin \
     zsh-theme-powerlevel10k-git \

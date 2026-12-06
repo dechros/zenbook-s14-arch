@@ -24,9 +24,9 @@ Post-install configuration for ASUS Zenbook S14 (UX5406SA) on CachyOS (Arch Linu
 - Electron Wayland hint and system default shell via `/etc/environment`
 - Locale: English UI with Turkish currency, number and measurement formats; the Plasma session overrides the time format to `en_GB`
 - Keyboard backlight level saved before suspend and restored after resume
-- USB HID autosuspend disabled; a `powertop.service` auto-tune unit is installed but not enabled
+- USB HID autosuspend disabled
 - `fwupd` with its refresh timer for LVFS firmware updates, Intel GPU/NPU userspace (VPL, Level Zero, NPU driver, media tools) and `asusctl`
-- `zapret` DPI bypass with forced Cloudflare DNS, hibernate resume setup and removal of stale Intel graphics kernel parameters
+- `zapret` DPI bypass with forced Cloudflare DNS, hibernate resume setup and Xe display kernel parameters
 - Lock screen unlock after resume: the i8042 keyboard port is rescanned, which recreates the internal keyboard. The hotkey handler survives this: it releases held keys, re-grabs the new keyboard (waiting up to 10 s) and forwards no key presses for 1.5 s, so no stray key reaches the lock screen. The `kde` PAM service skips faillock so the greeter's premature authentication request on resume cannot lock the account
 - KDE BreezeDark color scheme, 2880x1800 @120 Hz with 200% scale
 - Hotkey handler service (see `hotkey-handler/`):

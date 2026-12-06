@@ -7,9 +7,25 @@ Rows=1
 minimizeallEnabled=false
 shakecursorEnabled=false
 
+[Tiling][267e2eac-5f57-466b-80f3-30ac9c47e503][]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][267e2eac-5f57-466b-80f3-30ac9c47e503][2390cd74-c802-4c02-86f5-4b6f3589b922]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][267e2eac-5f57-466b-80f3-30ac9c47e503][56d486fc-eef4-475f-b226-9604e7235ce7]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][267e2eac-5f57-466b-80f3-30ac9c47e503][6f5ff329-fb7b-499e-9d1f-fd74e59a824f]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
 [Tiling][267e2eac-5f57-466b-80f3-30ac9c47e503][a4c96644-cc6d-46d6-9342-9df95b5ed3e1]
 padding=4
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 
 [Xwayland]
-Scale=1.75
+Scale=2

@@ -22,7 +22,7 @@ DialogHeight=621
 DialogWidth=720
 
 [Containments][1][Wallpaper][org.kde.image][General]
-Image=file:///home/dechros/Pictures/Wallpapers/daniel-leone-v7daTKlZzaw-unsplash.jpg
+Image=file:///home/dechros/Pictures/daniel-leone-v7daTKlZzaw-unsplash.jpg
 SlidePaths=/home/dechros/.local/share/wallpapers/,/usr/share/wallpapers/
 
 [Containments][2]
@@ -80,8 +80,10 @@ headerActionsMigrated=true
 hoverAnimation=0
 icon=view-app-grid-symbolic
 iconMigratedFrom17=true
-knownApps=org.kde.dolphin.desktop,systemsettings.desktop
+knownApps=org.kde.dolphin.desktop,systemsettings.desktop,google-chrome.desktop,htop.desktop
+launchCounts=google-chrome.desktop=1,htop.desktop=1
 powerButtonsMigrated=true
+recentApps=htop.desktop
 showCategoryBar=false
 showDividers=false
 showFavoritesOnly=false
@@ -319,6 +321,15 @@ showSuspend=true
 
 [Containments][20][General]
 AppletOrder=63;24;21;55;27;23;26
+
+[Containments][77]
+activityId=8fce2e7f-8256-48d3-b605-223ab7018640
+formfactor=0
+immutability=1
+lastScreen=1
+location=0
+plugin=org.kde.plasma.folder
+wallpaperplugin=org.kde.image
 
 [ScreenMapping]
 itemsOnDisabledScreens=

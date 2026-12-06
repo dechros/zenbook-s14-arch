@@ -43,8 +43,3 @@ sudo systemctl enable NetworkManager.service NetworkManager-dispatcher.service \
     cups.service cups.socket cups.path systemd-timesyncd.service || true
 sudo systemctl mask ModemManager.service dbus-fi.w1.wpa_supplicant1.service || true
 sudo systemctl mask wpa_supplicant.service || true
-
-# NvPCR units fail every boot (TPM NV space is full) and nothing uses them.
-sudo systemctl mask systemd-pcrlogin@.service || true
-sudo systemctl mask systemd-pcrproduct.service || true
-sudo systemctl mask systemd-tpm2-setup-early.service || true

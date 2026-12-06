@@ -19,7 +19,7 @@ Post-install configuration for ASUS Zenbook S14 (UX5406SA) on CachyOS (Arch Linu
 - Konsole profile with MesloLGS Nerd Font 10pt and a dark colorscheme
 - Scroll speed: Konsole scrolls 18 lines per mouse notch through its own `kdeglobals` (`~/.config/konsole-scroll`, loaded via `XDG_CONFIG_DIRS` in its launcher), other Qt apps 1 line; Mouse and touchpad settings live in `user/.config/kcminputrc`: flat acceleration, G305 pointer speed 0.6 and scroll factor 1 (below 1 drops every other notch in TUI apps), touchpad pointer speed 0.5, scroll factor 0.08 and natural scrolling. The AI terminal starts Claude Code with `CLAUDE_CODE_SCROLL_SPEED=5`
 - Zsh, oh-my-zsh and Powerlevel10k; PATH includes language toolchain bins
-- pipx, gem, Claude Code, opencode and VS Code extensions (`scripts/16-user-tools.sh`)
+- pipx, gem, Claude Code, opencode and VS Code extensions (`packages/pipx.list`, `gem.list`, `vscode.list`)
 - No keyring anywhere: KWallet disabled, `kwalletd6` and the kwallet Secret portal blocked from D-Bus activation, the portal Secret interface set to `none`; Chrome and Electron use `--password-store=basic`, and Chrome's secret-portal key provider is disabled so the sync passphrase survives restarts
 - Chrome flags for Wayland
 - Electron Wayland hint and system default shell via `/etc/environment`
@@ -40,13 +40,26 @@ Post-install configuration for ASUS Zenbook S14 (UX5406SA) on CachyOS (Arch Linu
 
 ## Layout
 
+Three layers: data, shared helpers and phases. Phases hold no package names or file contents; they read them from the data layer through `lib/common.sh`.
+
 ```
-install.sh              main entry, runs scripts/* in order
-scripts/                install phases (firmware, CachyOS, packages, tools, user tools, system, hotkey, zapret, user, env, display, graphics, hibernate, optional Cabal Online)
+install.sh              entry point, runs phases/*.sh in order
+lib/common.sh           shared helpers: list reading, package install, tree copy, kernel cmdline, units
+packages/*.list         data: pacman, AUR, pipx, gem and VS Code packages; system and user units
+system/                 data: mirror of /, copied as is
+user/                   data: mirror of $HOME, copied as is
 hotkey-handler/         source for the hotkey systemd service
-system/                 files copied to /
-user/                   files copied to $HOME
+phases/
+  10-repos.sh           CachyOS v3 and multilib repositories, mirrors, v3 rebuilds
+  20-packages.sh        repository and AUR packages, yay
+  30-firmware.sh        ISH firmware
+  40-system.sh          system/, hotkey handler, kernel cmdline, UKIs, locale, firewall, units
+  50-user.sh            user/, oh-my-zsh, user units, shell, pipx, gem, Claude Code, opencode, VS Code extensions
+  60-desktop.sh         color scheme, 24h clock, Plasma Login greeter, display mode
+  90-cabal-online.sh    Cabal Online under Wine
 ```
+
+Prerequisites: a CachyOS or Arch install booting with systemd-boot, the ESP mounted at `/boot`.
 
 ## Install
 

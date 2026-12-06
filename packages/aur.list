@@ -1,0 +1,18 @@
+# AUR packages, installed with yay.
+
+# Apps
+google-chrome visual-studio-code-bin vesktop
+
+# Theme and Plasma applets
+bibata-cursor-theme-bin zsh-theme-powerlevel10k-git
+plasma6-applets-window-title plasma6-applets-separator-git
+plasma6-applets-panel-spacer-extended plasma6-applets-appgrid
+plasma6-applets-resources-monitor plasma6-applets-weather-widget-3-git
+
+# DPI bypass for an ISP that blocks Discord
+zapret-git
+
+# Security tools
+amass btscanner burpsuite chisel-bin commix dirb dnsx enum4linux-ng feroxbuster ffuf
+hostapd-wpe httpx jwt_tool kerbrute-bin ligolo-ng netexec nuclei perl-net-netmask
+perl-string-random responder seclists sslyze steghide subfinder wafw00f wfuzz whatweb

@@ -2,27 +2,25 @@
 # CABAL Online (EU) under Wine. The launcher's info host
 # c1eu.info01.playthisgame.com no longer resolves, so it is mapped to 127.0.0.1
 # where cabal-patch-proxy.service forwards to the live CDN.
-set -e
-REPO_DIR="${REPO_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
+source "$(dirname "$0")/../lib/common.sh"
 PREFIX="$HOME/Games/cabal-online"
 GAMEDIR="$PREFIX/drive_c/Program Files (x86)/CABAL Online (EU)"
 
-echo "=== 1. Wine + winetricks + 32-bit runtime (multilib required) ==="
-sudo pacman -S --needed --noconfirm wine winetricks wine-mono wine-gecko \
+step "Wine, winetricks and the 32-bit runtime"
+pacman_install wine winetricks wine-mono wine-gecko \
     lib32-gnutls lib32-alsa-lib lib32-alsa-plugins lib32-libpulse \
     lib32-mpg123 lib32-giflib lib32-libjpeg-turbo lib32-openal lib32-libxcomposite
 
-echo "=== 2. Redirect the dead info host -> local patch proxy ==="
-grep -q 'c1eu.info01.playthisgame.com' /etc/hosts || \
-    echo '127.0.0.1 c1eu.info01.playthisgame.com' | sudo tee -a /etc/hosts >/dev/null
+step "Redirect the dead info host to the local patch proxy"
+ensure_line /etc/hosts 'c1eu\.info01\.playthisgame\.com' '127.0.0.1 c1eu.info01.playthisgame.com'
 sudo systemctl enable --now cabal-patch-proxy.service
 
-echo "=== 3. Create win64 prefix (wine 11.x new-WoW64: win32 prefix unsupported) ==="
+step "win64 prefix (wine 11 new WoW64 has no win32 prefix)"
 if [[ ! -d "$PREFIX" ]]; then
     WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -u
 fi
 
-echo "=== 4. Fonts (text render) + native d3dx9/d3dcompiler (character screen) ==="
+step "Fonts and native d3dx9/d3dcompiler"
 WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDLLOVERRIDES="mscoree,mshtml=" \
     winetricks -q corefonts tahoma d3dx9 d3dcompiler_43 d3dcompiler_47
 

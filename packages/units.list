@@ -1,0 +1,8 @@
+# System units to enable (prefix "mask:" to mask instead).
+cachyos-rate-mirrors.timer fwupd-refresh.timer fstrim.timer systemd-boot-update.service
+iwd.service NetworkManager.service NetworkManager-dispatcher.service NetworkManager-wait-online.service
+bluetooth.service cups.service cups.socket cups.path systemd-timesyncd.service
+ufw.service zapret.service hotkey-handler.service plasmalogin.service
+
+# iwd is the Wi-Fi backend; D-Bus activation must not start wpa_supplicant behind it.
+mask:wpa_supplicant.service mask:dbus-fi.w1.wpa_supplicant1.service mask:ModemManager.service

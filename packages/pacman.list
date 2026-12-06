@@ -1,0 +1,57 @@
+# Official and CachyOS repository packages.
+
+# Base and kernels
+base-devel git linux-firmware intel-ucode efibootmgr
+linux-cachyos linux-cachyos-headers linux
+
+# Desktop
+plasma-desktop plasma-workspace plasma-login-manager
+plasma-nm plasma-pa kscreen bluedevil kde-gtk-config breeze-gtk
+plasma-systemmonitor spectacle papirus-icon-theme
+
+dolphin konsole ark gwenview haruna kdeconnect
+
+# Hardware: Lunar Lake GPU/NPU, ASUS, audio, firmware
+vulkan-intel lib32-vulkan-intel
+intel-media-driver intel-compute-runtime vpl-gpu-rt libva-utils intel-gpu-tools
+level-zero-loader intel-npu-driver
+fwupd asusctl power-profiles-daemon powertop
+sof-firmware alsa-ucm-conf alsa-utils
+python-evdev libgpiod terminus-font
+
+# Network, Bluetooth, printing
+networkmanager iwd iw wireless-regdb ufw openssh
+bluez bluez-utils
+cups cups-pk-helper system-config-printer
+
+# Audio
+pipewire pipewire-alsa pipewire-jack pipewire-pulse wireplumber gst-plugin-pipewire
+lib32-pipewire-jack easyeffects lsp-plugins-lv2 calf
+
+# Shell and CLI
+zsh zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search
+ttf-meslo-nerd
+jq yq tree unzip zip 7zip rsync tmux fzf ripgrep fd bat eza wget htop nano vim
+wl-clipboard man-db man-pages xdg-utils usbutils
+pacman-contrib smartmontools github-cli fastfetch moreutils parallel dialog expect
+
+# Gaming
+steam gamescope gamemode lib32-gamemode mangohud lib32-mangohud
+
+# Development and embedded
+cmake gradle maven nodejs npm bun deno php tcc valgrind strace ltrace
+git-lfs git-filter-repo help2man xmlstarlet unixodbc squashfs-tools icoutils imagemagick
+python-pip python-pipx python-paramiko ruby
+perl-image-exiftool perl-net-dns perl-net-ip perl-xml-writer
+android-tools android-udev scrcpy arduino-cli esptool picocom
+platformio-core platformio-core-udev ghidra radare2 binwalk yara
+
+# Remote access
+freerdp remmina lftp samba
+
+# Security and wireless testing
+aircrack-ng arp-scan bettercap bully cowpatty dsniff ettercap exploitdb gobuster
+hashcat hashcat-utils hcxdumptool hcxtools hostapd hping hydra impacket john kismet
+macchanger masscan mdk4 medusa metasploit mitmproxy ncrack netsniff-ng ngrep nikto
+openbsd-netcat pixiewps proxychains-ng reaver rustscan sqlmap sslscan sslsplit
+tcpdump tcpflow wifite wireless_tools wireshark-qt zaproxy

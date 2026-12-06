@@ -1,0 +1,3 @@
+[General]
+dbVersion=2
+exclude folders[$e]=$HOME/dev/

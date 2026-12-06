@@ -1,0 +1,31 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dechros@users.noreply.github.com",
+                "Name": "Halit Cetin"
+            },
+            {
+                "Email": "sandona.davide@gmail.com",
+                "Name": "Davide Sandona'"
+            },
+            {
+                "Email": "kde@privat.broulik.de",
+                "Name": "Kai Uwe Broulik"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Power menu plasmoid with customizable panel icon. Fork of Shutdown or Switch.",
+        "Icon": "system-shutdown",
+        "Id": "com.dechros.arch-power-switch",
+        "License": "GPL-2.0+",
+        "Name": "Arch Power Switch",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0.0",
+        "Website": "https://github.com/dechros/arch-power-switch"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

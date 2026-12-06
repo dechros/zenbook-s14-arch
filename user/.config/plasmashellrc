@@ -1,0 +1,22 @@
+[AppletGlobals][dev.xarbit.appgrid.panel]
+appgridPopupHeight=611
+appgridPopupWidth=646
+
+[PlasmaViews][Panel 2]
+floating=1
+panelLengthMode=1
+panelOpacity=0
+panelVisibility=2
+shell=org.kde.plasma.desktop
+
+[PlasmaViews][Panel 2][Defaults]
+thickness=56
+
+[PlasmaViews][Panel 20]
+floating=1
+panelOpacity=0
+shell=org.kde.plasma.desktop
+
+[PlasmaViews][Panel 20][Defaults]
+thickness=30
+

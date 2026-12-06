@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Power Menu
+Exec=qdbus6 org.kde.LogoutPrompt /LogoutPrompt promptAll
+Icon=system-shutdown
+NoDisplay=true

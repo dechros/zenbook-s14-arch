@@ -32,5 +32,6 @@
     "workbench.startupEditor": "none",
     "qt-qml.doNotAskForQmllsDownload": true,
     "security.workspace.trust.untrustedFiles": "newWindow",
-    "update.mode": "none"
+    "update.mode": "none",
+    "nrf-connect.enableTelemetry": true
 }

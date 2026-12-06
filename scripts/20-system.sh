@@ -11,8 +11,8 @@ if [[ -d "$REPO_DIR/system/boot" && -d /boot/loader ]]; then
     sudo cp -r "$REPO_DIR/system/boot/"* /boot/
 fi
 
-echo "=== Building CachyOS UKI ==="
-sudo mkinitcpio -p linux-cachyos
+echo "=== Building UKIs ==="
+sudo mkinitcpio -P
 
 echo "=== Enabling system services ==="
 sudo systemctl daemon-reload

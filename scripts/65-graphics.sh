@@ -11,7 +11,7 @@ if [[ "$NEW" == "$CMDLINE" ]]; then
     echo "kernel cmdline already up to date"
 else
     echo "$NEW" | sudo tee /etc/kernel/cmdline >/dev/null
-    sudo mkinitcpio -p linux-cachyos
+    sudo mkinitcpio -P
 fi
 
 sudo usermod -aG render,video "$USER"

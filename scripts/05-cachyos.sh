@@ -42,5 +42,5 @@ mapfile -t generic < <(comm -12 <(pacman -Qqn | sort) <(echo "$v3") \
     | while read -r p; do [ "$(pacman -Qi "$p" | awk -F': ' '/^Architecture/{print $2}')" = x86_64 ] && echo "$p"; done)
 [ ${#generic[@]} -gt 0 ] && sudo pacman -S --noconfirm "${generic[@]}"
 
-echo "=== Installing CachyOS kernel ==="
-sudo pacman -S --needed --noconfirm linux-cachyos linux-cachyos-headers
+echo "=== Installing CachyOS kernel and the Arch kernel as fallback ==="
+sudo pacman -S --needed --noconfirm linux-cachyos linux-cachyos-headers linux

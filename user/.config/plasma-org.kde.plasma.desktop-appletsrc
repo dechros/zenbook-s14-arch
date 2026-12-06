@@ -48,7 +48,7 @@ DialogWidth=810
 
 [Containments][2][Applets][62][Configuration][General]
 indicateAudioStreams=false
-launchers=applications:org.kde.dolphin.desktop,applications:google-chrome.desktop,applications:org.kde.konsole.desktop,applications:com.microsoft.VSCode.desktop,applications:vesktop.desktop,applications:steam.desktop,applications:systemsettings.desktop
+launchers=applications:org.kde.dolphin.desktop,applications:google-chrome.desktop,applications:com.microsoft.VSCode.desktop,applications:org.kde.konsole.desktop,applications:steam.desktop,applications:systemsettings.desktop
 
 [Containments][2][Applets][76]
 immutability=1

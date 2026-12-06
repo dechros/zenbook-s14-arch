@@ -37,3 +37,6 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 
 bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
+export PATH="$HOME/.local/share/gem/ruby/3.4.0/bin:$PATH"
+
+export PATH="$HOME/.opencode/bin:$PATH"

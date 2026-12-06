@@ -33,6 +33,9 @@ sudo systemctl enable ufw.service
 
 # iwd is the Wi-Fi backend; masked wpa_supplicant cannot race it for the device.
 sudo systemctl enable iwd.service || true
+sudo systemctl enable NetworkManager.service NetworkManager-dispatcher.service \
+    NetworkManager-wait-online.service bluetooth.service fstrim.timer || true
+sudo systemctl mask ModemManager.service dbus-fi.w1.wpa_supplicant1.service || true
 sudo systemctl mask wpa_supplicant.service || true
 
 # NvPCR units fail every boot (TPM NV space is full) and nothing uses them.

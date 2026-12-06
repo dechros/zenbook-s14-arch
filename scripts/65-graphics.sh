@@ -12,4 +12,4 @@ if [[ "$NEW" != "$CMDLINE" ]]; then
     sudo mkinitcpio -P
 fi
 
-sudo usermod -aG render,video "$USER"
+sudo usermod -aG render,uucp "$USER"

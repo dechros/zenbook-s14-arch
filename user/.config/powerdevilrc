@@ -19,6 +19,11 @@ PowerProfile=balanced
 PowerButtonAction=1
 SleepMode=3
 
+[BatteryManagement]
+BatteryCriticalAction=2
+BatteryCriticalLevel=5
+BatteryLowLevel=10
+
 [LowBattery][Performance]
 PowerProfile=power-saver
 

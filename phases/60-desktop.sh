@@ -2,6 +2,11 @@
 # Plasma theme, Plasma Login greeter and the internal display.
 source "$(dirname "$0")/../lib/common.sh"
 
+step "Start an empty session; Remmina stays out of autostart"
+kwriteconfig6 --file ksmserverrc --group General --key loginMode emptySession
+kwriteconfig6 --file "$HOME/.config/remmina/remmina.pref" --group remmina_pref --key disable_tray_icon true
+rm -f "$HOME/.config/autostart/remmina-applet.desktop"
+
 step "Color scheme"
 plasma-apply-colorscheme BreezeDark || true
 
